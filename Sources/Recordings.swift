@@ -7,6 +7,9 @@ private let coral = Color(red: 1.0, green: 0.48, blue: 0.33)
 struct StudioView: View {
     let bridge: UlpanBridge
     @State private var showShelf = false
+    @AppStorage("seenGuide") private var seenGuide = false
+    @State private var canGoBack = false
+    private let tick = Timer.publish(every: 0.4, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -18,6 +21,23 @@ struct StudioView: View {
             }
             .accessibilityLabel("ההקלטות שלי")
             .padding(16)
+        }
+        .overlay(alignment: .topLeading) {
+            HStack {
+                if canGoBack {
+                    Button { bridge.web?.goBack() } label: { Label("חזרה", systemImage: "chevron.backward") }
+                }
+                Button { seenGuide = false } label: { Image(systemName: "questionmark") }
+                    .accessibilityLabel("איך זה עובד")
+            }
+            .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(coral)
+            .environment(\.layoutDirection, .rightToLeft)
+            .padding(8)
+        }
+        .onReceive(tick) { _ in canGoBack = bridge.web?.canGoBack ?? false }
+        .sheet(isPresented: Binding(get: { !seenGuide }, set: { seenGuide = !$0 })) {
+            StepsSheet { seenGuide = true }
+                .environment(\.layoutDirection, .rightToLeft).presentationDetents([.medium])
         }
         .sheet(isPresented: $showShelf) {
             ShelfView().environment(\.layoutDirection, .rightToLeft).presentationDetents([.medium, .large])
@@ -83,5 +103,27 @@ struct ShelfView: View {
             .navigationTitle("ההקלטות שלי")
         }
         .onAppear { shelf.reload() }
+    }
+}
+
+/// הדרכה בפתיחה הראשונה: גיליון קצר מלמטה, נסגר גם בהחלקה.
+struct StepsSheet: View {
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Text("מהמילים עד השיר").font(.title.bold())
+                Spacer()
+                Button("דלג", action: close)
+            }
+            Label("כותבים מילים ומקבלים לחן", systemImage: "pencil.and.scribble")
+            Label("שרים באולפן. המיקרופון נשאל רק כשמתחילים להקליט", systemImage: "mic.fill")
+            Label("הכפתור הכתום: כל השירים ששמרתם", systemImage: "waveform.circle.fill")
+            Spacer()
+            Button(action: close) { Text("לאולפן").bold().frame(maxWidth: .infinity, minHeight: 44) }
+                .buttonStyle(.borderedProminent)
+        }
+        .font(.title3).tint(coral).padding(24)
     }
 }
