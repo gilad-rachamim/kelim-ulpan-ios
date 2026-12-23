@@ -1,0 +1,50 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אולפן השיר שלי</title><link rel="stylesheet" href="/assets/app/app.css"></head>
+<body class="app"><div class="app-top"><span></span><b>אולפן השיר שלי</b><span></span></div>
+<main class="app-main">
+<section class="hm-hero"><div style="font-size:3rem">🎙</div><h1>כותבים שיר ושרים אותו</h1>
+<p>כותבים מילים, מקבלים לחן והרכבה, ושרים בקריוקי עם המילים מול העיניים. האולפן מנקה את הקול, מתקן זיופים ומחזיר שיר מוכן לשיתוף.</p>
+<p>הכול עובד במכשיר שלכם: בלי הרשמה, בלי פרסומות ובלי רשת. ההקלטות לא יוצאות מהטלפון.</p></section>
+<a class="hm-kar" href="https://hakelim.com/kelim/shir/karaoke/"><div class="k1">🎤 קריוקי משיר שאתם אוהבים</div><div class="k2">מדביקים קישור מיוטיוב או כותבים שם של שיר, והבוט מכין לכם קריוקי עם המילים. מקבלים קובץ, חוזרים לכאן ומקליטים עליו באולפן.</div><div class="k3">נפתח באתר הכלים ← ואז: אולפן ← "קובץ מהטלפון"</div></a>
+<div class="hm-tiles">
+<a class="hm-tile" href="milim.html"><div class="n">1</div><div><b>✍️ כותבים מילים</b><span>שאלות קצרות, שורות, חרוזים וספירת הברות</span></div></a>
+<a class="hm-tile" href="lachan.html"><div class="n">2</div><div><b>🎼 לחן ואקורדים</b><span>מנגינה שמתאימה למילים, לשמוע ולשנות</span></div></a>
+<a class="hm-tile" href="ulpan.html"><div class="n">3</div><div><b>🎙 אולפן וקריוקי</b><span>שרים על המוזיקה, המילים רצות מול העיניים</span></div></a>
+</div>
+<section class="hm-sec"><h2>השירים שלי</h2><div id="songs"></div>
+<button class="hm-new" id="new" type="button">＋ שיר חדש</button></section>
+<section class="hm-sec"><h2>עזרה ומשוב</h2><p class="hm-note" style="margin-top:0">משהו לא עובד או חסר? כתבו לנו: <a style="color:#f2c14e;font-weight:700" href="https://wa.me/972584049049">ווטסאפ</a> · <a style="color:#f2c14e;font-weight:700" href="mailto:info@hakelim.com">מייל</a></p></section>
+<p class="hm-note">האפליקציה לא כוללת שירים של אחרים. אפשר לשיר על שיר שכתבתם כאן, או לטעון קובץ מוזיקה מהמכשיר – רק אם יש לכם זכות להשתמש בו.</p>
+</main>
+<script src="/assets/app/shim.js"></script><script src="/assets/app/shir-core.js"></script>
+<script>
+(function(){
+  var S=window.Shir, FK='ulpan:fav', fav={};
+  try{fav=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
+  function saveFav(){try{localStorage.setItem(FK,JSON.stringify(fav))}catch(e){}}
+  function lines(s){var n=0;(s.parts||[]).forEach(function(p){n+=p.lines.filter(function(l){return l.t}).length});return n}
+  function draw(){
+    var box=document.getElementById('songs'), arr=S.list().slice().sort(function(a,b){return (fav[b.id]?1:0)-(fav[a.id]?1:0)});
+    box.innerHTML=arr.map(function(s){
+      return '<div class="hm-song" data-id="'+S.esc(s.id)+'"><div class="t"><b>'+S.esc(s.title||'שיר בלי שם')+'</b><small>'+lines(s)+' שורות'+(s.demo?' · שיר לדוגמה':'')+'</small></div>'
+        +'<button class="fav'+(fav[s.id]?' on':'')+'" data-a="fav" aria-label="מועדף">'+(fav[s.id]?'★':'☆')+'</button>'
+        +'<button data-a="share" aria-label="לשתף מילים">↗</button>'
+        +(s.demo?'':'<button data-a="del" aria-label="למחוק">🗑</button>')
+        +'<button class="go" data-a="go">שרים</button></div>';
+    }).join('');
+  }
+  document.getElementById('songs').onclick=function(e){
+    var b=e.target.closest('button'); if(!b)return; var id=b.closest('.hm-song').getAttribute('data-id'), a=b.getAttribute('data-a'), s;
+    if(a==='fav'){fav[id]=!fav[id];saveFav();draw();}
+    else if(a==='go'){S.select(id);location.href='ulpan.html';}
+    else if(a==='del'){if(confirm('למחוק את השיר? אי אפשר לשחזר.')){S.remove(id);delete fav[id];saveFav();draw();}}
+    else if(a==='share'){s=S.list().filter(function(x){return x.id===id})[0];
+      var t=(s.title?s.title+'\n\n':'')+S.plain(s); if(window.HakelimApp)HakelimApp.shareText(t);}
+  };
+  document.getElementById('new').onclick=function(){S.create();location.href='milim.html';};
+  draw();
+  window.onAppBack=function(){return false;};
+})();
+</script><script id="hk-free-banner-js">(function(){var d=document.createElement("div");d.id="hk-free-banner";d.setAttribute("dir","rtl");d.style.cssText="box-sizing:border-box;flex:0 0 auto;margin:8px;padding:10px 8px;border-radius:14px;background:#3b0d8f;color:#fff;text-align:center;line-height:1.35;font-family:inherit";d.innerHTML='<div style="font-size:22px;font-weight:900;color:#ffd23f">בחינם לגמרי</div><div style="font-size:15px;font-weight:800">בלי הגבלה · בלי הרשמה · בלי פרסומות</div><div style="font-size:12px;color:#e9ddff">מיזם חסד, בלי כוונת רווח</div>';var first=null;function on(){var b=document.querySelector("nav button.on");return b?[].indexOf.call(b.parentNode.children,b):0}function home(){if(first===null)first=on();if(on()!==first)return false;return ![].some.call(document.querySelectorAll('[aria-label="חזרה"],.back'),function(x){return x.offsetParent&&getComputedStyle(x).visibility!=="hidden"})}function upd(){var v=home()?"":"none";if(d.style.display!==v)d.style.display=v}function go(){var m=document.querySelector("main")||document.querySelector(".screen");if(!m)return;m.parentNode.insertBefore(d,m);upd();new MutationObserver(upd).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden"]})}go()})();</script>
+</body></html>

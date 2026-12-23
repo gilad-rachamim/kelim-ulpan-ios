@@ -1,0 +1,23 @@
+body.app{margin:0;padding:0 0 76px;background:#14213d;color:#f4efe2;font-family:system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.app-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f1a31;border-bottom:1px solid #2b3b63}
+.app-top b{font-size:1.05rem;color:#f2c14e}.app-home{color:#f2c14e;text-decoration:none;font-size:1rem;padding:6px 4px}
+.app-main{max-width:720px;margin:0 auto;padding:12px 14px}
+.app-tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#0f1a31;border-top:1px solid #2b3b63;padding-bottom:env(safe-area-inset-bottom)}
+.app-tabs a{flex:1;text-align:center;padding:13px 2px;color:#c9cfdd;text-decoration:none;font-size:.9rem}
+.app-tabs a.on{color:#f2c14e;font-weight:700;border-top:3px solid #f2c14e;margin-top:-1px}
+.k-hero .actions,.shr-steps{margin-top:.6rem}
+#sm-print,#sl-print,[data-share-tool],#sm-wa,#sl-wa{display:none!important}
+.hm-hero{text-align:center;padding:14px 4px 6px}.hm-hero h1{font-size:1.7rem;margin:.2rem 0;color:#f2c14e}.hm-hero p{margin:.4rem 0;line-height:1.55;color:#dfe3ee}
+.hm-tiles{display:grid;gap:10px;margin:14px 0}
+.hm-tile{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:#1d2c52;color:#fff;text-decoration:none;border:1px solid #33467a}
+.hm-tile .n{flex:0 0 40px;height:40px;border-radius:50%;background:#f2c14e;color:#14213d;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center}
+.hm-tile b{display:block;font-size:1.15rem}.hm-tile span{color:#c9cfdd;font-size:.92rem}
+.hm-sec h2{font-size:1.15rem;color:#f2c14e;margin:18px 0 8px}
+.hm-song{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:#1d2c52;margin-bottom:8px}
+.hm-song .t{flex:1;min-width:0}.hm-song .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-song .t small{color:#aab3cc}
+.hm-song button{border:0;border-radius:10px;padding:9px 11px;font-size:.95rem;background:#2b3b63;color:#fff}
+.hm-song .go{background:#f2c14e;color:#14213d;font-weight:700}.hm-song .fav.on{color:#f2c14e}
+.hm-note{font-size:.88rem;line-height:1.55;color:#aab3cc;border:1px solid #2b3b63;border-radius:12px;padding:10px 12px;margin-top:16px}
+.hm-new{display:block;min-height:52px;width:100%;padding:14px;border:2px dashed #4b5f98;border-radius:14px;background:transparent;color:#f2c14e;font-size:1.05rem;margin-top:4px}
+
+.hm-kar{display:block;margin:0 0 .9rem;padding:1.1rem 1rem;border-radius:20px;background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#14213d;text-decoration:none;box-shadow:0 6px 24px rgba(255,170,60,.35)}.hm-kar .k1{font-size:1.45rem;font-weight:900;line-height:1.3}.hm-kar .k2{margin-top:.4rem;font-size:1.02rem;font-weight:600;line-height:1.5}.hm-kar .k3{margin-top:.5rem;font-size:.9rem;font-weight:800;opacity:.85}

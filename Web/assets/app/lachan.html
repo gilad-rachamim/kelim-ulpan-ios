@@ -1,0 +1,47 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>לחן</title><link rel="stylesheet" href="/assets/app/tools.css"><link rel="stylesheet" href="/assets/app/app.css"></head>
+<body class="app"><div class="app-top"><a href="index.html" class="app-home" aria-label="לדף הבית">‹ בית</a><b>אולפן השיר שלי</b></div>
+<main class="wrap app-main">
+
+<header class="k-hero no-print">
+  <h1>מלחינים מנגינה ואקורדים למילים</h1>
+  <p class="sub">לכל שורה – מנגינה. הכלי מציע, אתם שומעים ובוחרים, מזמזמים או מתקנים תו-תו.</p>
+</header>
+<div class="tool no-print">
+  <nav class="shr-steps" aria-label="שלבי השיר"><a href="milim.html"><b>1</b>מילים</a><a class="on" href="lachan.html"><b>2</b>לחן</a><a href="ulpan.html"><b>3</b>הקלטה</a></nav>
+  <div class="shr-top"><select id="sl-songs" aria-label="השירים שלי"></select><a class="shr-mini" href="milim.html">לערוך את המילים</a></div>
+  <div class="shr-demo" id="sl-demo" hidden><span>זה שיר הדוגמה. כדי להלחין שיר משלכם, כותבים קודם את המילים.</span><a class="btn btn-gold btn-sm" href="milim.html">לכתוב שיר משלי</a></div>
+  <p class="shr-msg" id="sl-empty" hidden>עוד אין שורות בשיר הזה. כותבים קודם את המילים, וחוזרים לכאן.</p>
+
+  <div class="k-form">
+    <div class="field"><span class="label">האווירה</span><div class="shr-chips" id="sl-mood"><button type="button" data-v="major">שמח (מז'ור)</button><button type="button" data-v="minor">נוגע (מינור)</button><button type="button" data-v="hijaz">מזרחי (חיג'אז)</button></div></div>
+    <div class="field"><span class="label">הקצב</span><div class="shr-chips" id="sl-tempo"><button type="button" data-v="slow">איטי</button><button type="button" data-v="mid">בינוני</button><button type="button" data-v="fast">מהיר</button></div></div>
+    <div class="field"><span class="label">המשקל</span><div class="shr-chips" id="sl-meter"><button type="button" data-v="4">4/4 (רגיל)</button><button type="button" data-v="3">3/4 (ואלס)</button></div></div>
+    <div class="field"><span class="label">גובה הקול שלכם</span><div class="shr-chips" id="sl-range"><button type="button" data-v="low">נמוך</button><button type="button" data-v="mid">בינוני</button><button type="button" data-v="high">גבוה</button></div></div>
+  </div>
+  <p class="hint" style="margin-top:.8rem">לוחצים על תו כדי לבחור אותו, ואז מזיזים למעלה או למטה, או עושים אותו ארוך או קצר.</p>
+  <div id="sl-parts"></div>
+  <p class="shr-msg" id="sl-msg" aria-live="polite"></p>
+  <div class="shr-play" id="sl-player">
+    <button class="btn btn-gold btn-sm" type="button" id="sl-play">▶ לנגן את כל השיר</button>
+    <button class="btn btn-line btn-sm" type="button" id="sl-stop" hidden>■ לעצור</button>
+    <label class="shr-mini"><input type="checkbox" id="sl-lead" checked> מנגינה</label>
+    <label class="shr-mini"><input type="checkbox" id="sl-acc" checked> ליווי</label>
+  </div>
+</div>
+
+<div id="sl-card" class="shr-card t-klaf"></div>
+<div class="tool no-print">
+  <div class="shr-themes" id="sl-theme"><button type="button" data-t="lavan">לבן, חוסך דיו</button><button type="button" data-t="zayit">ירוק זית</button><button type="button" data-t="klaf">קלף</button><button type="button" data-t="layla">לילה</button></div>
+  <div class="share-row">
+    <button class="btn btn-gold btn-sm" type="button" id="sl-print">להדפיס דף אקורדים</button>
+    <button class="btn btn-line btn-sm" type="button" id="sl-midi">להוריד MIDI</button>
+    <a class="btn btn-line btn-sm" href="#" id="sl-wa" target="_blank" rel="noopener"><svg class="ic"><use href="#wa"/></svg> לשלוח מילים ואקורדים</a>
+  </div>
+  <div class="shr-next"><a class="btn btn-gold" href="ulpan.html" id="sl-go">לשלב הבא: להקליט ←</a></div>
+  <p class="disclaimer">הכול רץ בטלפון שלכם. הזמזום לא נשמר ולא נשלח לשום מקום – רק התווים שיצאו ממנו.</p>
+  <div class="share-row"><a class="btn btn-line btn-sm" href="#" data-share-tool="wa" data-text="כלי חינמי להלחין שיר משלכם – מנגינה ואקורדים שמתאימים למילים:" target="_blank" rel="noopener"><svg class="ic"><use href="#wa"/></svg> לשלוח את הכלי לחבר</a></div>
+</div>
+<style>.dv-sec .dv-video{display:block;width:100%;max-width:20rem;aspect-ratio:9/16;height:auto;margin:.6rem auto 0;border-radius:1.2rem;background:#0e1628;box-shadow:0 8px 30px rgba(0,0,0,.35)}.dv-sec .dv-video.dv-wide{max-width:100%;aspect-ratio:16/9;border-radius:.8rem}.dv-acts{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.9rem}.dv-acts .btn{font-size:.95rem}.dv-fl{margin-top:1rem}.dv-fl summary{cursor:pointer;color:var(--gold);font-weight:700;text-align:center}.dv-fl img{display:block;width:100%;max-width:24rem;height:auto;margin:.8rem auto 0;border-radius:1rem}.dv-help{text-align:center;font-size:.95rem;margin-top:1rem;color:var(--muted,inherit)}</style></main>
+<nav class="app-tabs"><a href="index.html">🏠 בית</a><a href="milim.html">✍️ מילים</a><a href="lachan.html" class="on">🎼 לחן</a><a href="ulpan.html">🎙 אולפן</a></nav><script src="/assets/app/shim.js"></script><script src="/assets/app/shir-core.js"></script><script src="/assets/app/shir-music.js"></script><script src="/assets/app/shir-lachan.js"></script></body></html>

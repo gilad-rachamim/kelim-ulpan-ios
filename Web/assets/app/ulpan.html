@@ -1,0 +1,80 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אולפן</title><link rel="stylesheet" href="/assets/app/tools.css"><link rel="stylesheet" href="/assets/app/app.css"></head>
+<body class="app"><div class="app-top"><a href="index.html" class="app-home" aria-label="לדף הבית">‹ בית</a><b>אולפן השיר שלי</b></div>
+<main class="wrap app-main">
+
+<header class="k-hero no-print">
+  <h1>אולפן הקלטות</h1>
+  <p class="sub">לוחצים ⏺ ומקליטים מיד, ישר מהטלפון, בלי להוריד כלום. שרים על המוזיקה עם המילים מול העיניים, והאולפן מסנכרן, מנקה, מתקן זיופים ומחזיר שיר מוכן.</p>
+  <div class="actions"><a class="btn btn-gold" href="#ul-s2" data-mv="ulpan_go">⏺ להקליט עכשיו</a></div>
+</header>
+<div class="tool" id="ul-root" data-dsp="/assets/app/ulpan-dsp.js">
+  <nav class="shr-steps" aria-label="שלבי השיר"><a href="milim.html"><b>1</b>מילים</a><a href="lachan.html"><b>2</b>לחן</a><a class="on" href="ulpan.html"><b>3</b>אולפן</a></nav>
+
+  <section class="ul-box">
+    <h2><span class="ul-n">1</span> המוזיקה</h2>
+    <div class="shr-chips" id="ul-src"><button type="button" data-v="song">🎵 השיר שלי</button><button type="button" data-v="file">📁 קובץ מהטלפון</button></div>
+    
+    <a class="hm-kar" href="https://hakelim.com/kelim/shir/karaoke/" style="margin-top:.6rem"><div class="k1">🎤 רוצים קריוקי משיר מיוטיוב?</div><div class="k2">פותחים את בוט הקריוקי באתר, מדביקים קישור או שם שיר, מקבלים קובץ, וטוענים אותו כאן ב"📁 קובץ מהטלפון".</div></a>
+    <select id="ul-songs" aria-label="השירים שלי" hidden></select>
+    <input type="file" id="ul-file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.aac" hidden>
+    <p class="hint" id="ul-mname">טוען את המוזיקה…</p>
+    <div class="ul-wave"><canvas id="ul-cv" aria-label="ציר הזמן של השיר. נוגעים כדי לקפוץ למקום אחר"></canvas></div>
+    <div class="ul-tr"><button class="ul-round" type="button" id="ul-play" aria-label="לנגן או לעצור">▶</button><span id="ul-time" dir="ltr">0:00 / 0:00</span><button class="shr-mini" type="button" id="ul-rw">להתחלה ⏮</button></div>
+    <p class="hint">נוגעים בגל כדי לקפוץ לכל מקום בשיר. קובץ מהטלפון: הכי טוב מוזיקה בלי זמר (פלייבק).</p>
+  </section>
+
+  <section class="ul-box" id="ul-s2">
+    <h2><span class="ul-n">2</span> שרים</h2>
+    <div class="shr-chips" id="ul-phones"><button type="button" data-v="1">🎧 עם אוזניות (מומלץ)</button><button type="button" data-v="0">🔈 בלי אוזניות</button></div>
+    <p class="hint" id="ul-ph-hint"></p>
+    <div class="ul-note" id="ul-calnote" hidden><b id="ul-calt">פעם אחת, 5 שניות: בדיקת סנכרון</b><span id="ul-cald">אוזניות משמיעות את המוזיקה באיחור קטן. מקרבים אוזנייה אחת ממש למיקרופון שבתחתית הטלפון ולוחצים. יישמע רעש קצר, ומעכשיו הקול יישב בדיוק על המוזיקה.</span><button class="btn btn-line btn-sm" type="button" id="ul-cal2">למדוד עכשיו</button></div>
+    <details class="ul-det"><summary>📝 המילים מול העיניים (מתמלאות לבד מהשיר שכתבתם)</summary><textarea id="ul-words" rows="6" placeholder="כותבים או מדביקים כאן את המילים. הן יופיעו גדולות בזמן ההקלטה."></textarea></details>
+    <div class="ul-vidw" id="ul-vidw" hidden><video id="ul-vid" muted playsinline preload="auto" aria-label="סרטון הקריוקי עם המילים, רץ עם המוזיקה"></video></div>
+    <p class="hint" id="ul-vidhint" hidden>המילים רצות בסרטון בדיוק עם המוזיקה. הסרטון שקט: את המוזיקה שומעים מהאולפן.</p>
+    <p class="hint">בזמן ההקלטה השורה הנוכחית זוהרת ונגללת מול העיניים. נוגעים במסך כדי לעבור לשורה הבאה בקצב שלכם.</p>
+    <div class="ul-stage" id="ul-stage" hidden aria-live="polite"><div class="ul-lyrv" id="ul-lyrv"></div><div class="ul-cnt" id="ul-cnt" hidden>3</div></div>
+    <div class="shr-meter" aria-hidden="true"><i id="ul-lvl"></i></div>
+    <div class="ul-recrow"><button class="ul-recbtn" type="button" id="ul-rec">⏺ להקליט</button><button class="ul-recbtn stop" type="button" id="ul-stop" hidden>■ לסיים</button></div>
+    <p class="hint ul-part"><b>🎯 רק הפזמון, או רק קטע:</b> נוגעים בגל במקום שבו הקטע מתחיל, ולוחצים להקליט. המוזיקה מתחילה כמה שניות לפני, וההקלטה החדשה מחליפה רק את מה ששרתם. לא יצא טוב? מקליטים שוב.</p>
+    <div class="shr-parts" id="ul-takes"></div>
+  </section>
+
+  <section class="ul-box" id="ul-s3" hidden>
+    <h2><span class="ul-n">3</span> האולפן מסדר</h2>
+    <div class="share-row" style="justify-content:flex-start;margin-top:.2rem">
+      <button class="btn btn-gold" type="button" id="ul-listen">▶ לשמוע את השיר</button>
+      <button class="btn btn-line btn-sm" type="button" id="ul-ab">לפני / אחרי</button>
+    </div>
+    <div class="ul-note" id="ul-btcal" hidden><b>🎧 אוזניות בלוטות' מאחרות אחרי המוזיקה</b><span>בדיקה של 5 שניות, והקול יישב בדיוק במקום: מקרבים אוזנייה אחת ממש למיקרופון שבתחתית הטלפון ולוחצים. ההקלטה שכבר שרתם תתוקן לבד.</span><button class="btn btn-line btn-sm" type="button" id="ul-cal3">למדוד עכשיו</button></div>
+    <div class="k-form ul-set">
+      <div class="field"><span class="label">ניקוי רעשים</span><div class="shr-chips" id="ul-noise"><button type="button" data-v="0">בלי</button><button type="button" data-v="1">עדין</button><button type="button" data-v="2">רגיל</button><button type="button" data-v="3">חזק</button></div></div>
+      <div class="field"><span class="label">יישור לקצב</span><div class="shr-chips" id="ul-tight"><button type="button" data-v="0">בלי</button><button type="button" data-v="0.5">עדין</button><button type="button" data-v="1">חזק</button></div></div>
+      <div class="field"><span class="label">תיקון זיופים</span><div class="shr-chips" id="ul-tune"><button type="button" data-v="0">בלי</button><button type="button" data-v="0.4">עדין</button><button type="button" data-v="0.7">בינוני</button><button type="button" data-v="1">חזק</button></div><p class="hint" id="ul-tune-hint" hidden>בשיר שהלחנתם כאן האולפן מכיר את המנגינה. ב"בינוני" וב"חזק" הוא מחזיר אליה גם תו שנחת על התו השכן, וגם הברה שנשארתם בה על התו הקודם.</p></div>
+      <div class="field"><span class="label">צליל הקול</span><div class="shr-chips" id="ul-style"><button type="button" data-v="tivi">טבעי</button><button type="button" data-v="ulpan">אולפן</button><button type="button" data-v="ulam">אולם גדול</button></div></div>
+      <div class="field"><span class="label">קולות ליווי</span><div class="shr-chips" id="ul-voice2"><button type="button" data-v="off">בלי</button><button type="button" data-v="double">הכפלה</button><button type="button" data-v="second">קול שני</button><button type="button" data-v="choir">מקהלה</button></div><div class="shr-chips" id="ul-v2where" hidden><button type="button" data-v="0">בכל השיר</button><button type="button" data-v="1">רק בפזמון</button></div><p class="hint">הכפלה מעבה את הקול, כמו ששרים פעמיים. קול שני שר איתכם בהרמוניה שמתאימה למוזיקה. מקהלה: הכול יחד.</p></div>
+      <div class="field"><span class="label">מה חזק יותר?</span><div class="shr-range"><span>המוזיקה</span><input type="range" id="ul-bal" min="-8" max="8" step="1" value="0" aria-label="היחס בין הקול למוזיקה"><span>הקול</span></div></div>
+      <details class="ul-det"><summary>⚙️ סנכרון ומיקרופון (אם הקול לא יושב על המוזיקה)</summary>
+        <div class="field"><span class="label">הקול מקדים או מאחר?</span><div class="shr-range"><span>מקדים</span><input type="range" id="ul-off" min="-300" max="300" step="10" value="0" aria-label="תזמון הקול"><span>מאחר</span></div><p class="hint" id="ul-offv"></p></div>
+        <div class="field" id="ul-calw"><span class="label">בדיקת סנכרון לאוזניות (פעם אחת)</span><p class="hint">מקרבים אוזנייה אחת ממש למיקרופון שבתחתית הטלפון ולוחצים. נשמע רעש קצר, והאולפן מודד בכמה האוזניות מאחרות.</p><button class="btn btn-line btn-sm" type="button" id="ul-cal">למדוד עכשיו</button></div>
+        <div class="field" id="ul-micw" hidden><label class="label" for="ul-mic">מיקרופון</label><select id="ul-mic"></select><p class="hint" id="ul-mic-hint">כשמחוברות אוזניות בלוטות', האולפן עובר לבד למיקרופון של הטלפון.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="ul-box" id="ul-s4" hidden>
+    <h2><span class="ul-n">4</span> השיר המוכן</h2>
+    <div class="share-row" style="justify-content:flex-start"><button class="btn btn-gold" type="button" id="ul-mp3">🎶 להכין את השיר (MP3)</button></div>
+    <div id="ul-file-out"></div>
+    <div class="shr-next" id="ul-clip" hidden><span>לשלב הבא: קליפ ←</span></div>
+    <details class="ul-det"><summary>עוד קבצים</summary><div class="share-row" style="justify-content:flex-start"><button class="btn btn-line btn-sm" type="button" id="ul-wav">הקול בלבד, אחרי האולפן (WAV)</button><button class="btn btn-line btn-sm" type="button" id="ul-rawdl">ההקלטה המקורית (WAV)</button></div></details>
+  </section>
+
+  <div class="ul-status"><div class="shr-prog" id="ul-prog" hidden><i></i></div><p class="shr-msg" id="ul-msg" aria-live="polite"></p></div>
+  <p class="disclaimer">הכול קורה בטלפון שלכם: ההקלטה והמוזיקה לא עולות לשום שרת, ונשמרות רק כאן כדי שתוכלו להמשיך מאיפה שהפסקתם. המיקרופון פועל רק כשלוחצים "להקליט". קובץ מוזיקה מעלים רק אם מותר לכם להשתמש בו.</p>
+  <div class="share-row"><a class="btn btn-line btn-sm" href="#" data-share-tool="wa" data-text="אולפן הקלטות חינמי בטלפון: שרים על מוזיקה, והוא מנקה, מתקן זיופים ומחזיר שיר מוכן:" target="_blank" rel="noopener"><svg class="ic"><use href="#wa"/></svg> לשלוח את האולפן לחבר</a></div>
+</div>
+
+<style>.dv-sec .dv-video{display:block;width:100%;max-width:20rem;aspect-ratio:9/16;height:auto;margin:.6rem auto 0;border-radius:1.2rem;background:#0e1628;box-shadow:0 8px 30px rgba(0,0,0,.35)}.dv-sec .dv-video.dv-wide{max-width:100%;aspect-ratio:16/9;border-radius:.8rem}.dv-acts{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.9rem}.dv-acts .btn{font-size:.95rem}.dv-fl{margin-top:1rem}.dv-fl summary{cursor:pointer;color:var(--gold);font-weight:700;text-align:center}.dv-fl img{display:block;width:100%;max-width:24rem;height:auto;margin:.8rem auto 0;border-radius:1rem}.dv-help{text-align:center;font-size:.95rem;margin-top:1rem;color:var(--muted,inherit)}</style></main>
+<nav class="app-tabs"><a href="index.html">🏠 בית</a><a href="milim.html">✍️ מילים</a><a href="lachan.html">🎼 לחן</a><a href="ulpan.html" class="on">🎙 אולפן</a></nav><script src="/assets/app/shim.js"></script><script src="/assets/app/shir-core.js"></script><script src="/assets/app/shir-music.js"></script><script src="/assets/app/ulpan.js"></script></body></html>
