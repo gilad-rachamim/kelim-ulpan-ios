@@ -15,10 +15,7 @@ struct UlpanApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                Color(red: 0.07, green: 0.06, blue: 0.11).ignoresSafeArea()
-                WebShell(start: URL(string: "app://localhost/assets/app/index.html")!, coordinator: bridge, script: UlpanBridge.js)
-            }
+            StudioView(bridge: bridge)
         }
     }
 }
@@ -68,6 +65,7 @@ final class UlpanBridge: ShellCoordinator {
         let file = dir.appendingPathComponent(name)
         do { try data.write(to: file) } catch { return }
         data = Data()
+        if keep { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         share([file])
     }
 }
