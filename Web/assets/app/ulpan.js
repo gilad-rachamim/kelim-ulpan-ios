@@ -229,9 +229,9 @@
   var WORKLET = 'class R extends AudioWorkletProcessor{constructor(){super();this.on=true;this.b=new Float32Array(2048);this.n=0;this.f=0;this.port.onmessage=()=>{this.on=false;if(this.n)this.port.postMessage({f:this.f,d:this.b.slice(0,this.n)});this.port.postMessage({end:1})}}process(i){if(!this.on)return false;var c=i[0]&&i[0][0];if(c){if(!this.n)this.f=currentFrame;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage({f:this.f,d:this.b.slice(0)});this.n=0}}return true}}registerProcessor("ulpan-rec",R)';
   var wlReady = null;
   function capture(stream) { // אוסף את המיקרופון עם חותמת זמן מדויקת. stop() מחזיר {data, first}
-    var c = ctx(), src = c.createMediaStreamSource(stream), chunks = [], first = null, peak = 0, node, mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
-    function push(f, d) { if (first == null) first = f; chunks.push(d); for (var i = 0; i < d.length; i += 16) { var v = Math.abs(d[i]); if (v > peak) peak = v; } }
-    function join() { var n = 0; chunks.forEach(function (d) { n += d.length; }); var y = new Float32Array(n), o = 0; chunks.forEach(function (d) { y.set(d, o); o += d.length; }); return { data: y, first: first || 0 }; }
+    var c = ctx(), src = c.createMediaStreamSource(stream), chunks = [], first = null, total = 0, peak = 0, node, mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+    function push(f, d) { if (first == null && f > 0) first = f - total; total += d.length; chunks.push(d); /* ב-Safari המקטע הראשון מגיע לפעמים עם 0 במקום הזמן שלו */ for (var i = 0; i < d.length; i += 16) { var v = Math.abs(d[i]); if (v > peak) peak = v; } }
+    function join() { var n = 0; chunks.forEach(function (d) { n += d.length; }); var y = new Float32Array(n), o = 0; chunks.forEach(function (d) { y.set(d, o); o += d.length; }); return { data: y, first: first == null ? Math.max(0, Math.round(c.currentTime * sr) - n) : first }; }
     var ready;
     if (c.audioWorklet && window.AudioWorkletNode) {
       if (!wlReady) wlReady = c.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
@@ -365,7 +365,7 @@
           cap.stop().then(function (r) {
             document.body.classList.remove('ul-recording'); $('ul-rec').hidden = false; $('ul-stop').hidden = true; $('ul-stage').hidden = true; cnt.hidden = true; $('ul-lvl').style.width = '0';
             var i0 = Math.round(t0 * sr) - r.first, startPosNow = rec.startPos, mic = rec.mic; rec = null;
-            if (sungFor < 1.5 || r.data.length - i0 < sr) { msg('ההקלטה קצרה מדי. מנסים שוב.' + ' DBG sungFor=' + sungFor.toFixed(1) + ' len=' + r.data.length + ' i0=' + i0 + ' first=' + r.first + ' t0=' + Math.round(t0 * sr) + ' sr=' + sr + ' state=' + c.state + ' now=' + Math.round(c.currentTime * sr) + ' sp=' + (!c.audioWorklet)); draw(); return; }
+            if (sungFor < 1.5 || r.data.length - i0 < sr) { msg('ההקלטה קצרה מדי. מנסים שוב.'); draw(); return; }
             var data = i0 >= 0 ? r.data.subarray(i0) : (function () { var y = new Float32Array(r.data.length - i0); y.set(r.data, -i0); return y; })();
             addTake(data, Math.round(startPosNow * sr), clip > 8, mic);
           });
