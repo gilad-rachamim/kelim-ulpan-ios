@@ -38,17 +38,15 @@ enum TestHooks {
             return g;
           }
           var AC = window.AudioContext || window.webkitAudioContext, fakes = new WeakSet();
-          var dbg = window.__fakeMic = { gum: 0, fake: 0, other: 0 }, keep = [];
+          var keep = [];
           // כשהדף פותח את הזרם המדומה, הצליל נוצר ישר בתוך ה-AudioContext שלו, בלי להעביר זרם
           // בין שני AudioContext.
           var source = AC.prototype.createMediaStreamSource;
           AC.prototype.createMediaStreamSource = function (stream) {
-            if (fakes.has(stream)) { dbg.fake++; return tone(this); }
-            dbg.other++; return source.call(this, stream);
+            return fakes.has(stream) ? tone(this) : source.call(this, stream);
           };
           // מחליפים גם באב-טיפוס: הגדרה על האובייקט בלבד עלולה ללכת לאיבוד, ואז נפתח המיקרופון של הסימולטור (שקט).
           var gum = function () {
-            dbg.gum++;
             var c = new AC(); c.resume();
             var d = c.createMediaStreamDestination();
             tone(c).connect(d); fakes.add(d.stream); keep.push(d.stream);
