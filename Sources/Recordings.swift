@@ -37,7 +37,7 @@ struct StudioView: View {
         .onReceive(tick) { _ in canGoBack = bridge.web?.canGoBack ?? false }
         .sheet(isPresented: Binding(get: { !seenGuide }, set: { seenGuide = !$0 })) {
             StepsSheet { seenGuide = true }
-                .environment(\.layoutDirection, .rightToLeft).presentationDetents([.medium])
+                .environment(\.layoutDirection, .rightToLeft).presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showShelf) {
             ShelfView().environment(\.layoutDirection, .rightToLeft).presentationDetents([.medium, .large])
@@ -111,7 +111,8 @@ struct StepsSheet: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        // גלילה, כדי שבטקסט גדול שום שורה לא תיחתך
+        ScrollView { VStack(alignment: .leading, spacing: 18) {
             HStack {
                 Text("מהמילים עד השיר").font(.title.bold())
                 Spacer()
@@ -124,6 +125,6 @@ struct StepsSheet: View {
             Button(action: close) { Text("לאולפן").bold().frame(maxWidth: .infinity, minHeight: 44) }
                 .buttonStyle(.borderedProminent)
         }
-        .font(.title3).tint(coral).padding(24)
+        .font(.title3).tint(coral).padding(24) }
     }
 }

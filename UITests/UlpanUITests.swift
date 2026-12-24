@@ -49,6 +49,10 @@ final class UlpanUITests: XCTestCase {
 
     func testEveryTabOpens() {
         launch()
+        // אפליקציית web: לחכות שהדף ייטען לפני הצילום
+        if app.webViews.firstMatch.waitForExistence(timeout: 3) {
+            _ = app.webViews.staticTexts.firstMatch.waitForExistence(timeout: 20)
+        }
         audit("1-home")
         let tabs = app.tabBars.buttons
         for i in 0..<tabs.count {
