@@ -26,16 +26,28 @@ enum TestHooks {
         return """
         (function () {
           if (!navigator.mediaDevices) return;
-          navigator.mediaDevices.getUserMedia = function () {
-            var c = new (window.AudioContext || window.webkitAudioContext)(); c.resume();
-            var o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(), n = 0;
+          function tone(c) {
+            var o = c.createOscillator(), g = c.createGain(), n = 0;
             o.type = 'sawtooth'; o.frequency.value = 220; g.gain.value = 0.5;
-            o.connect(g); g.connect(d); o.start();
+            o.connect(g); o.start();
             setInterval(function () {
               n++;
               g.gain.setTargetAtTime(n % 5 === 0 ? 0 : 0.5, c.currentTime, 0.02);
               o.frequency.setTargetAtTime([220, 247, 262, 294][Math.floor(n / 5) % 4], c.currentTime, 0.02);
             }, 250);
+            return g;
+          }
+          var AC = window.AudioContext || window.webkitAudioContext, fakes = new WeakSet();
+          // בסימולטור איטי, זרם שעובר מ-AudioContext אחד לאחר נקטע אחרי שנייה. לכן כשהדף פותח
+          // את הזרם המדומה, הצליל נוצר ישר בתוך ה-AudioContext שלו.
+          var source = AC.prototype.createMediaStreamSource;
+          AC.prototype.createMediaStreamSource = function (stream) {
+            return fakes.has(stream) ? tone(this) : source.call(this, stream);
+          };
+          navigator.mediaDevices.getUserMedia = function () {
+            var c = new AC(); c.resume();
+            var d = c.createMediaStreamDestination();
+            tone(c).connect(d); fakes.add(d.stream);
             return Promise.resolve(d.stream);
           };
         })();
