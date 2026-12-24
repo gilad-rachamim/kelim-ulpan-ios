@@ -365,7 +365,7 @@
           cap.stop().then(function (r) {
             document.body.classList.remove('ul-recording'); $('ul-rec').hidden = false; $('ul-stop').hidden = true; $('ul-stage').hidden = true; cnt.hidden = true; $('ul-lvl').style.width = '0';
             var i0 = Math.round(t0 * sr) - r.first, startPosNow = rec.startPos, mic = rec.mic; rec = null;
-            if (sungFor < 1.5 || r.data.length - i0 < sr) { msg('ההקלטה קצרה מדי. מנסים שוב.'); draw(); return; }
+            if (sungFor < 1.5 || r.data.length - i0 < sr) { msg('ההקלטה קצרה מדי. מנסים שוב.' + ' DBG sungFor=' + sungFor.toFixed(1) + ' len=' + r.data.length + ' i0=' + i0 + ' first=' + r.first + ' t0=' + Math.round(t0 * sr) + ' sr=' + sr + ' state=' + c.state + ' now=' + Math.round(c.currentTime * sr) + ' sp=' + (!c.audioWorklet)); draw(); return; }
             var data = i0 >= 0 ? r.data.subarray(i0) : (function () { var y = new Float32Array(r.data.length - i0); y.set(r.data, -i0); return y; })();
             addTake(data, Math.round(startPosNow * sr), clip > 8, mic);
           });
