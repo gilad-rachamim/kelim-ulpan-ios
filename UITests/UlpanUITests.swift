@@ -44,7 +44,8 @@ final class UlpanUITests: XCTestCase {
     /// לוחץ, ואם צריך גולל קודם אל האלמנט
     private func tap(_ e: XCUIElement, _ file: StaticString = #filePath, _ line: UInt = #line) {
         appears(e, 20, file, line)
-        for _ in 0..<8 where !e.isHittable {
+        // כפתור בדף שנמצא מתחת ללשוניות התחתונות נחשב "ניתן להקשה", אבל ההקשה נופלת על הלשונית: גוללים אותו מעליהן
+        for _ in 0..<8 where !e.isHittable || (app.webViews.firstMatch.exists && e.frame.maxY > app.frame.maxY - 85) {
             if e.frame.midY < app.frame.midY { app.swipeDown(velocity: .slow) } else { app.swipeUp(velocity: .slow) }
         }
         e.tap()
