@@ -38,18 +38,24 @@ enum TestHooks {
             return g;
           }
           var AC = window.AudioContext || window.webkitAudioContext, fakes = new WeakSet();
-          // בסימולטור איטי, זרם שעובר מ-AudioContext אחד לאחר נקטע אחרי שנייה. לכן כשהדף פותח
-          // את הזרם המדומה, הצליל נוצר ישר בתוך ה-AudioContext שלו.
+          var dbg = window.__fakeMic = { gum: 0, fake: 0, other: 0 }, keep = [];
+          // כשהדף פותח את הזרם המדומה, הצליל נוצר ישר בתוך ה-AudioContext שלו, בלי להעביר זרם
+          // בין שני AudioContext.
           var source = AC.prototype.createMediaStreamSource;
           AC.prototype.createMediaStreamSource = function (stream) {
-            return fakes.has(stream) ? tone(this) : source.call(this, stream);
+            if (fakes.has(stream)) { dbg.fake++; return tone(this); }
+            dbg.other++; return source.call(this, stream);
           };
-          navigator.mediaDevices.getUserMedia = function () {
+          // מחליפים גם באב-טיפוס: הגדרה על האובייקט בלבד עלולה ללכת לאיבוד, ואז נפתח המיקרופון של הסימולטור (שקט).
+          var gum = function () {
+            dbg.gum++;
             var c = new AC(); c.resume();
             var d = c.createMediaStreamDestination();
-            tone(c).connect(d); fakes.add(d.stream);
+            tone(c).connect(d); fakes.add(d.stream); keep.push(d.stream);
             return Promise.resolve(d.stream);
           };
+          if (window.MediaDevices) MediaDevices.prototype.getUserMedia = gum;
+          navigator.mediaDevices.getUserMedia = gum;
         })();
         """
     }

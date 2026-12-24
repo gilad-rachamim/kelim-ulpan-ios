@@ -387,6 +387,8 @@
       if (clipped) m += st.set.phones ? ' ההקלטה יצאה חזקה מדי – בפעם הבאה מרחיקים קצת את הטלפון מהפה.' : ' ההקלטה יצאה חזקה מדי – מנמיכים את עוצמת הטלפון ומקליטים שוב.';
       else if (t.mode === 'bleed' && t.stat && t.stat.bleedDb > -2.5 && t.a != null) m += ' המוזיקה נכנסה חזק למיקרופון. לקול נקי יותר: מנמיכים קצת את העוצמה, או שרים עם אוזניות.';
       if (!st.set.phones && t.mode !== 'bleed') m += ' לא שמעתי את המוזיקה בהקלטה – אם שרתם עם אוזניות, מסמנים "עם אוזניות".';
+      var dp = pcmOf[t.id], dm = 0; for (var di = 0; di < dp.length; di++) dm = Math.max(dm, Math.abs(dp[di]));
+      m += ' DBG max=' + dm + ' n=' + dp.length + ' mic=' + (t.mic && t.mic.label) + ' fm=' + JSON.stringify(window.__fakeMic || null);
       return micNote(t).then(function (x) { msg(isNarrow(t) ? x.trim() : m + x); chips(); drawTakes(); });
     });
   }
