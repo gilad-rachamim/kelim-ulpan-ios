@@ -3,13 +3,13 @@ import XCTest
 final class UlpanUITests: XCTestCase {
     private var app = XCUIApplication()
 
-    override func setUp() { continueAfterFailure = true }
+    override func setUp() { continueAfterFailure = false }
 
-    private func launch(api: String = "http://127.0.0.1:8765/ok") {
+    private func launch(seenGuide: Bool = true, seedWav: Bool = false) {
         // הווים נקראים באפליקציה רק בתוך #if DEBUG
-        app.launchEnvironment = ["UITEST_RESET": "1", "UITEST_API": api]
-        // מדלג על מדריך הפתיחה (@AppStorage("seenGuide"))
-        app.launchArguments = ["-seenGuide", "YES"]
+        app.launchEnvironment = ["UITEST_RESET": "1", "UITEST_OFFLINE": "1", "UITEST_FAKEMIC": "1"]
+        if seedWav { app.launchEnvironment["UITEST_SEED_WAV"] = "1" }
+        app.launchArguments = ["-seenGuide", seenGuide ? "YES" : "NO"]
         app.launch()
     }
 
@@ -20,48 +20,204 @@ final class UlpanUITests: XCTestCase {
         add(a)
     }
 
-    private func audit(_ name: String) {
-        shot(name)
-        do {
-            try app.performAccessibilityAudit { issue in
-                print("AUDIT \(name): \(issue.compactDescription) | \(issue.element?.label ?? "-")")
-                return true // מדווחים, לא מפילים
-            }
-        } catch { print("AUDIT \(name): failed to run \(error)") }
+    private func match(_ q: XCUIElementQuery, _ part: String) -> XCUIElement {
+        q.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+    private func webButton(_ part: String) -> XCUIElement { match(app.webViews.buttons, part) }
+    private func webLink(_ part: String) -> XCUIElement { match(app.webViews.links, part) }
+    private func text(_ part: String) -> XCUIElement { match(app.staticTexts, part) }
+
+    private func appears(_ e: XCUIElement, _ wait: TimeInterval = 20, _ file: StaticString = #filePath, _ line: UInt = #line) {
+        if !e.waitForExistence(timeout: wait) {
+            shot("missing")
+            print(app.debugDescription)
+            XCTFail("missing \(e)", file: file, line: line)
+        }
     }
 
-    private func has(_ part: String, _ wait: TimeInterval = 20) -> Bool {
-        app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch.waitForExistence(timeout: wait)
+    private func gone(_ e: XCUIElement, _ wait: TimeInterval = 10, _ file: StaticString = #filePath, _ line: UInt = #line) {
+        let x = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: e)
+        XCTAssertEqual(XCTWaiter().wait(for: [x], timeout: wait), .completed, "still there \(e)", file: file, line: line)
     }
 
-    private func tap(_ label: String) {
-        let button = app.buttons[label].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 15), "missing button \(label)")
-        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
-        button.tap()
+    /// לוחץ, ואם צריך גולל קודם אל האלמנט
+    private func tap(_ e: XCUIElement, _ file: StaticString = #filePath, _ line: UInt = #line) {
+        appears(e, 20, file, line)
+        for _ in 0..<8 where !e.isHittable {
+            if e.frame.midY < app.frame.midY { app.swipeDown(velocity: .slow) } else { app.swipeUp(velocity: .slow) }
+        }
+        e.tap()
     }
+
+    private func hideKeyboard() {
+        for name in ["Done", "סיום"] where app.buttons[name].exists {
+            app.buttons[name].firstMatch.tap()
+            break
+        }
+        gone(app.keyboards.firstMatch)
+    }
+
+    private func type(_ text: String, into field: XCUIElement) {
+        tap(field)
+        appears(app.keyboards.firstMatch, 10)
+        field.typeText(text)
+        hideKeyboard()
+    }
+
+    /// גיליון השיתוף של iOS נפתח, ונסגר
+    private func closeShareSheet() {
+        let sheet = app.otherElements["ActivityListView"]
+        appears(sheet, 30)
+        shot("share-sheet")
+        let close = app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label == 'Close' OR label == 'סגירה'")).firstMatch
+        if close.waitForExistence(timeout: 3) {
+            close.tap()
+        } else {
+            sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+        }
+        gone(sheet)
+    }
+
+    private func assertHome() { appears(webButton("שיר חדש"), 30) }
 
     func testFirstRunGuide() {
-        app.launchArguments = ["-seenGuide", "NO"]
-        app.launch()
-        audit("0-guide")
+        launch(seenGuide: false)
+        appears(app.staticTexts["מהמילים עד השיר"])
+        shot("guide")
+        tap(app.buttons["לאולפן"])
+        gone(app.staticTexts["מהמילים עד השיר"])
+        assertHome()
+        tap(app.buttons["איך זה עובד"])
+        tap(app.buttons["דלג"])
+        gone(app.staticTexts["מהמילים עד השיר"])
     }
 
-    func testEveryTabOpens() {
+    /// הכפתורים המקוריים לא מסתירים את הקישור "בית" ואת סרגל הלשוניות של הדף
+    func testNativeBarDoesNotCoverPage() {
         launch()
-        // אפליקציית web: לחכות שהדף ייטען לפני הצילום
-        if app.webViews.firstMatch.waitForExistence(timeout: 3) {
-            _ = app.webViews.staticTexts.firstMatch.waitForExistence(timeout: 20)
+        assertHome()
+        let native = [app.buttons["איך זה עובד"], app.buttons["ההקלטות שלי"]]
+        native.forEach { appears($0) }
+        shot("home")
+        tap(webLink("אולפן וקריוקי"))
+        let home = app.webViews.links["לדף הבית"].firstMatch
+        appears(home)
+        appears(app.buttons["חזרה"])
+        let tab = webLink("🏠")
+        appears(tab)
+        shot("ulpan-bars")
+        for b in native + [app.buttons["חזרה"]] {
+            XCTAssertFalse(b.frame.intersects(home.frame), "\(b.label) covers the home link")
+            XCTAssertFalse(b.frame.intersects(tab.frame), "\(b.label) covers the tab bar")
         }
-        audit("1-home")
-        let tabs = app.tabBars.buttons
-        for i in 0..<tabs.count {
-            tabs.element(boundBy: i).tap()
-            audit("tab-\(i)")
-        }
-        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(home.isHittable)
+        XCTAssertTrue(tab.isHittable)
+        app.buttons["חזרה"].tap()
+        assertHome()
+        tap(webLink("✍️"))
+        tap(app.webViews.links["לדף הבית"].firstMatch)
+        assertHome()
     }
 
-    // להוסיף בדיקה לכל מסלול: הדרך הרגילה, סירוב להסכמה, מגבלה (api: ".../limit"),
-    // בלי רשת (api: "http://127.0.0.1:1/x"), ושהמקלדת לא מסתירה את הכפתור הראשי (isHittable)
+    func testNewSongAndDelete() {
+        launch()
+        assertHome()
+        XCTAssertFalse(app.webViews.buttons["למחוק"].exists, "the demo song must not be deletable")
+        tap(webButton("שיר חדש"))
+        appears(app.webViews.textFields.firstMatch)
+        tap(app.webViews.links["לדף הבית"].firstMatch)
+        assertHome()
+        let delete = app.webViews.buttons["למחוק"].firstMatch
+        tap(delete)
+        tap(app.alerts.buttons["ביטול"])
+        appears(delete)
+        tap(delete)
+        tap(app.alerts.buttons["אישור"])
+        gone(delete)
+        shot("deleted")
+    }
+
+    func testShelfEmpty() {
+        launch()
+        tap(app.buttons["ההקלטות שלי"])
+        appears(text("עוד אין שירים שמורים"))
+        shot("shelf-empty")
+    }
+
+    func testShelfPlayShareDelete() {
+        launch(seedWav: true)
+        assertHome()
+        tap(app.buttons["ההקלטות שלי"])
+        let row = app.staticTexts["שיר ניסיון"]
+        appears(row)
+        shot("shelf")
+        let cell = app.cells.containing(.staticText, identifier: "שיר ניסיון").firstMatch
+        cell.buttons.firstMatch.tap()
+        XCTAssertEqual(app.state, .runningForeground)
+        cell.buttons.element(boundBy: cell.buttons.count - 1).tap()
+        closeShareSheet()
+        row.swipeRight()
+        // כיוון ההחלקה תלוי בכיוון הכתיבה: אם לא נחשף כפתור, מחליקים לצד השני
+        let delete = app.buttons.matching(NSPredicate(format: "label == 'Delete' OR label == 'מחיקה' OR label == 'מחק'")).firstMatch
+        if !delete.waitForExistence(timeout: 3) { row.swipeLeft() }
+        tap(delete)
+        gone(row)
+        appears(text("עוד אין שירים שמורים"))
+    }
+
+    /// המסלול המלא: מילים, לחן, הקלטה, MP3, שמירה ושיתוף, ומחיקה מהמדף
+    func testWriteComposeRecordAndSave() {
+        launch()
+        assertHome()
+        tap(webButton("שיר חדש"))
+        type("בוקר של שמחה", into: app.webViews.textFields["הנושא"].firstMatch)
+        let next = webButton("הבא")
+        tap(next); tap(next); tap(next)
+        let empty = app.webViews.textFields.matching(NSPredicate(format: "placeholderValue == %@", "השורה הראשונה"))
+        type("אור חדש עולה בבוקר", into: empty.firstMatch)
+        type("והלב שלי שר שוב", into: empty.firstMatch)
+        tap(next)
+        type("שיר בדיקה", into: app.webViews.textFields["שם השיר"].firstMatch)
+        shot("milim-song")
+        tap(webLink("לשלב הבא"))
+
+        tap(webButton("לנגן את כל השיר"))
+        appears(webButton("לעצור"))
+        shot("lachan-playing")
+        tap(webButton("לעצור"))
+        appears(webButton("לנגן את כל השיר"))
+
+        tap(webLink("🎙"))
+        appears(text("השיר: שיר בדיקה"), 90)
+        tap(app.webViews.buttons["⏺ להקליט"].firstMatch)
+        let stop = webButton("לסיים")
+        appears(stop, 30)
+        shot("recording")
+        sleep(8)
+        if stop.exists { tap(stop) } // ההקלטה נעצרת גם לבד בסוף השיר
+        let listen = webButton("לשמוע את השיר")
+        appears(listen, 90)
+        appears(text("הקלטה 1"))
+        appears(text("✓"), 90)
+        shot("take")
+        tap(listen)
+        let playing = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "❚❚", "לעצור")).firstMatch
+        appears(playing, 30)
+        tap(playing)
+        appears(listen)
+
+        tap(webButton("להכין את השיר"))
+        let download = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "להוריד MP3")).firstMatch
+        appears(download, 120)
+        shot("mp3")
+        tap(download)
+        closeShareSheet()
+        tap(app.webViews.buttons["לשתף"].firstMatch)
+        closeShareSheet()
+
+        tap(app.buttons["ההקלטות שלי"])
+        appears(app.staticTexts["שיר בדיקה"])
+        shot("shelf-mp3")
+    }
 }

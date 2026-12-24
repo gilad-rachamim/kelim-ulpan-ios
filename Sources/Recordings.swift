@@ -12,28 +12,29 @@ struct StudioView: View {
     private let tick = Timer.publish(every: 0.4, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Color(red: 0.07, green: 0.06, blue: 0.11).ignoresSafeArea()
-            WebShell(start: URL(string: "app://localhost/assets/app/index.html")!, coordinator: bridge, script: UlpanBridge.js)
-            Button { showShelf = true } label: {
-                Image(systemName: "waveform.circle.fill").font(.system(size: 54))
-                    .foregroundStyle(.white, coral).shadow(radius: 6)
-            }
-            .accessibilityLabel("ההקלטות שלי")
-            .padding(16)
-        }
-        .overlay(alignment: .topLeading) {
+        // פס עליון מקורי מעל הדף, כדי שלא יסתיר את הקישור "בית" ואת סרגל הלשוניות של הדף
+        VStack(spacing: 0) {
             HStack {
                 if canGoBack {
                     Button { bridge.web?.goBack() } label: { Label("חזרה", systemImage: "chevron.backward") }
+                        .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                 }
                 Button { seenGuide = false } label: { Image(systemName: "questionmark") }
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
                     .accessibilityLabel("איך זה עובד")
+                Spacer()
+                Button { showShelf = true } label: {
+                    Image(systemName: "waveform.circle.fill").font(.system(size: 36))
+                        .foregroundStyle(.white, coral).frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("ההקלטות שלי")
             }
-            .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(coral)
+            .tint(coral)
             .environment(\.layoutDirection, .rightToLeft)
-            .padding(8)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            WebShell(start: URL(string: "app://localhost/assets/app/index.html")!, coordinator: bridge, script: UlpanBridge.js)
         }
+        .background(Color(red: 0.07, green: 0.06, blue: 0.11).ignoresSafeArea())
         .onReceive(tick) { _ in canGoBack = bridge.web?.canGoBack ?? false }
         .sheet(isPresented: Binding(get: { !seenGuide }, set: { seenGuide = !$0 })) {
             StepsSheet { seenGuide = true }

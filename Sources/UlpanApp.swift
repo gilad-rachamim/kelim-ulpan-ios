@@ -7,6 +7,7 @@ struct UlpanApp: App {
     private let bridge = UlpanBridge()
 
     init() {
+        TestHooks.reset()
         // הקלטה בזמן שהליווי מתנגן, ודרך הרמקול
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
