@@ -9,7 +9,8 @@ final class UlpanUITests: XCTestCase {
         // הווים נקראים באפליקציה רק בתוך #if DEBUG
         app.launchEnvironment = ["UITEST_RESET": "1", "UITEST_OFFLINE": "1", "UITEST_FAKEMIC": "1"]
         if seedWav { app.launchEnvironment["UITEST_SEED_WAV"] = "1" }
-        app.launchArguments = ["-seenGuide", seenGuide ? "YES" : "NO"]
+        // ארגומנט הפעלה גובר על מה שהאפליקציה שומרת, ולכן בבדיקת המדריך לא מעבירים אותו בכלל
+        app.launchArguments = seenGuide ? ["-seenGuide", "YES"] : []
         app.launch()
     }
 
@@ -73,8 +74,10 @@ final class UlpanUITests: XCTestCase {
         if close.waitForExistence(timeout: 3) {
             close.tap()
         } else {
-            sheet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+            // ב-iOS 26 הגיליון נפתח כחלון קופץ בלי כפתור סגירה: נוגעים מחוצה לו
+            let f = sheet.frame
+            let y = f.minY > 200 ? f.minY - 60 : f.maxY + 60
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: y)).tap()
         }
         gone(sheet)
     }
@@ -173,11 +176,15 @@ final class UlpanUITests: XCTestCase {
         tap(webButton("שיר חדש"))
         type("בוקר של שמחה", into: app.webViews.textFields["הנושא"].firstMatch)
         let next = webButton("הבא")
-        tap(next); tap(next); tap(next)
+        for step in 2...4 {
+            tap(next)
+            appears(text("שלב \(step) מתוך 5"))
+        }
         let empty = app.webViews.textFields.matching(NSPredicate(format: "placeholderValue == %@", "השורה הראשונה"))
         type("אור חדש עולה בבוקר", into: empty.firstMatch)
         type("והלב שלי שר שוב", into: empty.firstMatch)
         tap(next)
+        appears(text("שלב 5 מתוך 5"))
         type("שיר בדיקה", into: app.webViews.textFields["שם השיר"].firstMatch)
         shot("milim-song")
         tap(webLink("לשלב הבא"))

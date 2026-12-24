@@ -170,7 +170,8 @@
     if (t.hasAttribute('data-ask')) { var a = t.closest('[data-i]').querySelector('.shr-ask'); a.hidden = !a.hidden; return; }
     if (t.hasAttribute('data-t')) { t.closest('.shr-ask').hidden = true; askFor(t.closest('[data-i]'), t.getAttribute('data-t')); }
   };
-  $('sm-chorus-ai').onclick = function () {
+  // כפתורי ההצעה האלה לא קיימים בדף שבאפליקציה; בלי הבדיקה הסקריפט נופל כאן והדף כולו לא עובד
+  if ($('sm-chorus-ai')) $('sm-chorus-ai').onclick = function () {
     if (busy) return; busy = true; var btn = this; btn.textContent = 'חושב…';
     S.ask('chorus', song, {}).then(function (opts) {
       busy = false; btn.textContent = 'הצע לי פזמון'; used('ai_chorus');
@@ -178,7 +179,7 @@
       sugBox(host, 'פזמונים מתוך מה שסיפרת – לוחצים כדי להכניס (מחליף את הפזמון):', opts, function (o) { touch(); c.lines = o.split(/\s*\/\s*|\n/).filter(Boolean).map(function (t) { return { t: t.trim() }; }); S.save(); used('pick_chorus'); drawEditor(); });
     }, function (e) { busy = false; btn.textContent = 'הצע לי פזמון'; $('sm-msg').textContent = (e && e.msg) || S.REST + ' בינתיים: "במשפט אחד – מה הכי חשוב?" יכול להיות הפזמון.'; });
   };
-  $('sm-title-ai').onclick = function () {
+  if ($('sm-title-ai')) $('sm-title-ai').onclick = function () {
     var box = $('sm-title-sug'); box.innerHTML = '<p class="hint">חושב…</p>';
     S.ask('title', song, {}).then(function (opts) {
       used('ai_title');
