@@ -202,8 +202,8 @@ final class UlpanUITests: XCTestCase {
         let stop = webButton("לסיים")
         appears(stop, 30)
         shot("recording")
-        sleep(8)
-        if stop.exists { tap(stop) } // ההקלטה נעצרת גם לבד בסוף השיר
+        sleep(5)
+        if stop.exists { stop.tap() } // ההקלטה נעצרת גם לבד בסוף השיר
         let listen = webButton("לשמוע את השיר")
         appears(listen, 90)
         appears(text("הקלטה 1"))
