@@ -94,12 +94,18 @@ struct WebShell: UIViewRepresentable {
         config.userContentController.addUserScript(
             WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(coordinator, name: "app")
+#if DEBUG
+        if let fake = TestHooks.fakeMicScript {
+            config.userContentController.addUserScript(
+                WKUserScript(source: fake, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+#endif
         let web = WKWebView(frame: .zero, configuration: config)
         web.uiDelegate = coordinator
         web.navigationDelegate = coordinator
         web.allowsBackForwardNavigationGestures = true
         coordinator.web = web
-        web.load(URLRequest(url: start))
+        TestHooks.load(web, URLRequest(url: start))
         return web
     }
 
